@@ -16,8 +16,9 @@ function MessageList({ messages }) {
           <p
             key={index}
             style={{
-              textAlign:"center",
-              color:"green"
+            textAlign: "center",
+            color: "#2e7d32",
+            fontSize: "10px"
             }}
           >
             {msg.text}
@@ -58,22 +59,17 @@ function MessageList({ messages }) {
               {msg.isMe && msg.status && (
 
                 <span
-                  style={{
-                    marginLeft:"8px",
-                    color:
-                      msg.status==="read"
-                      ?
-                      "blue"
-                      :
-                      "gray"
-                  }}
-                >
-
-                  {msg.status==="delivered" && "✓✓"}
-
-                  {msg.status==="read" && "✓✓"}
-
-                </span>
+  style={{
+    marginLeft: "8px",
+    color: msg.status === "read" ? "#2196f3" : "gray",
+    fontWeight: "bold",
+    fontSize: "14px",
+  }}
+>
+  {msg.status === "sent" && "✓"}
+  {msg.status === "delivered" && "✓✓"}
+  {msg.status === "read" && "✓✓"}
+</span>
 
               )}
 

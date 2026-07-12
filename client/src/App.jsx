@@ -4,6 +4,7 @@ import ChatBox from "./components/ChatBox";
 
 const socket = io("https://chatapp-backend-1tig.onrender.com");
 
+
 function App() {
 
   const [message, setMessage] = useState("");
@@ -14,51 +15,88 @@ function App() {
   const [onlineUsers, setOnlineUsers] = useState([]);
 
 
+
   useEffect(() => {
-
+    
     socket.on("receiveMessage", (msg) => {
+      console.log("receiveMessage:", msg);
 
-      const updatedMessage = {
+
+      const newMessage = {
         ...msg,
         isMe: msg.username === username
       };
 
-      setMessages((prev) => [
+
+      setMessages((prev)=>[
         ...prev,
-        updatedMessage
+        newMessage
       ]);
 
 
-      if (
-        msg.type === "chat" &&
+
+      // दुसऱ्या user ने message पाहिला
+      if(
+        msg.type==="chat" &&
         msg.username !== username
-      ) {
+      ){
+
         socket.emit(
-          "messageDelivered",
+          "messageRead",
           msg.id
         );
+
       }
+
 
     });
 
 
 
-    socket.on("updateStatus", (data) => {
+    
+    socket.on("messageDelivered",(id)=>{
+      console.log("messageDelivered:", id);
 
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === data.id
-            ?
-            {
-              ...msg,
-              status:data.status
-            }
-            :
-            msg
+
+      setMessages((prev)=>
+        prev.map((msg)=>
+          msg.id===id
+          ?
+          {
+            ...msg,
+            status:"delivered"
+          }
+          :
+          msg
         )
       );
 
+
     });
+
+
+
+
+    socket.on("messageRead",(id)=>{
+
+
+      setMessages((prev)=>
+        prev.map((msg)=>
+          msg.id===id
+          ?
+          {
+            ...msg,
+            status:"read"
+          }
+          :
+          msg
+        )
+      );
+
+
+    });
+
+
 
 
 
@@ -70,11 +108,15 @@ function App() {
 
 
 
-    socket.on("userTyping",(user)=>{
 
-      setTypingUser(user);
+    socket.on("userTyping", (user) => {
+  if (user !== username) {
+    setTypingUser(user);
+  }
+});
 
-    });
+
+
 
 
 
@@ -86,6 +128,7 @@ function App() {
 
 
 
+
     socket.on("connect_error",()=>{
 
       alert("Server connection failed");
@@ -94,13 +137,17 @@ function App() {
 
 
 
+
+
     return ()=>{
 
       socket.off("receiveMessage");
-      socket.off("updateStatus");
+      socket.off("messageDelivered");
+      socket.off("messageRead");
       socket.off("onlineUsers");
       socket.off("userTyping");
       socket.off("userStoppedTyping");
+      socket.off("connect_error");
 
     };
 
@@ -110,19 +157,33 @@ function App() {
 
 
 
+
+
+
   const sendMessage = ()=>{
+
 
     if(!message.trim())
       return;
 
 
+
+    const chatMessage = {
+  username,
+  text: message
+};
+
+
+
+    
+
+
+
     socket.emit(
       "sendMessage",
-      {
-        username,
-        text:message
-      }
+      chatMessage
     );
+
 
 
     setMessage("");
@@ -132,10 +193,16 @@ function App() {
 
 
 
-  const joinChat = ()=>{
+
+
+
+
+  const joinChat=()=>{
+
 
     if(!username.trim())
       return;
+
 
 
     socket.emit(
@@ -144,111 +211,152 @@ function App() {
     );
 
 
+
     localStorage.setItem(
       "username",
       username
     );
 
 
+
     setJoined(true);
+
 
   };
 
 
 
 
-  return (
-
-    <div
-      style={{
-        display:"flex",
-        justifyContent:"center",
-        alignItems:"center",
-        height:"100vh",
-        background:"#f4f4f4"
-      }}
-    >
 
 
-    {!joined ? (
 
-      <div
-        style={{
-          width:"350px",
-          background:"#fff",
-          padding:"25px",
-          borderRadius:"12px",
-          boxShadow:"0 0 15px rgba(0,0,0,0.2)"
-        }}
-      >
+return (
 
-        <h2
-          style={{
-            textAlign:"center",
-            color:"#222"
-          }}
-        >
-          Join Chat
-        </h2>
+<div
+style={{
+display:"flex",
+justifyContent:"center",
+alignItems:"center",
+height:"100vh",
+background:"#f4f4f4"
+}}
+>
 
 
-        <input
-          type="text"
-          placeholder="Enter Username"
-          value={username}
-          onChange={(e)=>setUsername(e.target.value)}
-          style={{
-            width:"92%",
-            padding:"12px",
-            border:"1px solid #ccc",
-            borderRadius:"6px",
-            marginBottom:"8px"
-          }}
-        />
+{
+!joined ?
+
+<div
+
+style={{
+width:"350px",
+background:"#fff",
+padding:"20px",
+borderRadius:"10px",
+boxShadow:"0 0 10px rgba(0,0,0,0.2)"
+}}
+
+>
 
 
-        <button
-          onClick={joinChat}
-          style={{
-            width:"100%",
-            padding:"12px",
-            background:"#007bff",
-            color:"white",
-            border:"none",
-            borderRadius:"8px",
-            fontWeight:"bold",
-            cursor:"pointer"
-          }}
-        >
-          Join Chat
-        </button>
+<h2
+  style={{
+    textAlign: "center",
+    color: "#222",
+    fontWeight: "bold",
+    marginBottom: "20px",
+  }}
+>
+  Join Chat
+</h2>
 
 
-      </div>
+
+<input
+  type="text"
+  placeholder="Enter Username"
+  value={username}
+  onChange={(e) => setUsername(e.target.value)}
+  style={{
+    width: "100%",
+    padding: "12px",
+    marginBottom: "15px",
+    border: "1px solid #ccc",
+    borderRadius: "6px",
+    fontSize: "16px",
+    color: "#222",
+    backgroundColor: "#fff",
+    boxSizing: "border-box",
+  }}
+/>
 
 
-    ) : (
-
-      <ChatBox
-
-        messages={messages}
-        message={message}
-        setMessage={setMessage}
-        sendMessage={sendMessage}
-        username={username}
-        typingUser={typingUser}
-        socket={socket}
-        onlineUsers={onlineUsers}
-
-      />
-
-    )}
 
 
-    </div>
+<button
 
-  );
+onClick={joinChat}
+
+style={{
+
+width:"100%",
+padding:"10px",
+background:"#007bff",
+color:"#fff",
+border:"none",
+borderRadius:"5px",
+cursor:"pointer"
+
+}}
+
+>
+
+Join Chat
+
+</button>
+
+
+
+</div>
+
+
+
+:
+
+
+
+
+<ChatBox
+
+messages={messages}
+
+message={message}
+
+setMessage={setMessage}
+
+sendMessage={sendMessage}
+
+username={username}
+
+typingUser={typingUser}
+
+socket={socket}
+
+onlineUsers={onlineUsers}
+
+/>
+
+
 
 }
+
+
+</div>
+
+);
+
+
+}
+
 
 export default App;

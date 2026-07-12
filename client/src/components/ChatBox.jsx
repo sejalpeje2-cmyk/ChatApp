@@ -40,7 +40,7 @@ function ChatBox({
 
     <div
       style={{
-        width:"400px",
+        width:"500px",
         background:"#fff",
         padding:"20px",
         borderRadius:"10px",
@@ -50,12 +50,17 @@ function ChatBox({
 
 
       <h2
-        style={{
-          textAlign:"center"
-        }}
-      >
-        Realtime Chat App
-      </h2>
+  style={{
+    textAlign: "center",
+    fontSize: "22px",
+    fontWeight: "700",
+    color: "#222",
+    marginBottom: "15px",
+    letterSpacing: "0.5px",
+  }}
+>
+  Realtime Chat App
+</h2>
 
 
 
