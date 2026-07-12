@@ -2,127 +2,253 @@ import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import ChatBox from "./components/ChatBox";
 
-const socket = io("http://localhost:5000");
+const socket = io("https://chatapp-backend-1tig.onrender.com");
 
 function App() {
+
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [username, setUsername] = useState("");
   const [joined, setJoined] = useState(false);
   const [typingUser, setTypingUser] = useState("");
+  const [onlineUsers, setOnlineUsers] = useState([]);
+
 
   useEffect(() => {
+
     socket.on("receiveMessage", (msg) => {
-      setMessages((prev) => [...prev, msg]);
+
+      const updatedMessage = {
+        ...msg,
+        isMe: msg.username === username
+      };
+
+      setMessages((prev) => [
+        ...prev,
+        updatedMessage
+      ]);
+
+
+      if (
+        msg.type === "chat" &&
+        msg.username !== username
+      ) {
+        socket.emit(
+          "messageDelivered",
+          msg.id
+        );
+      }
+
     });
-    socket.on("onlineUsers", (users) => {
-  console.log("Online Users:", users);
-});
 
-    socket.on("connect_error", () => {
-      alert("Unable to connect to the server.");
+
+
+    socket.on("updateStatus", (data) => {
+
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === data.id
+            ?
+            {
+              ...msg,
+              status:data.status
+            }
+            :
+            msg
+        )
+      );
+
     });
-    socket.on("userTyping", (username) => {
-  setTypingUser(username);
-});
 
-socket.on("userStoppedTyping", () => {
-  setTypingUser("");
-});
 
-    return () => {
+
+    socket.on("onlineUsers",(users)=>{
+
+      setOnlineUsers(users);
+
+    });
+
+
+
+    socket.on("userTyping",(user)=>{
+
+      setTypingUser(user);
+
+    });
+
+
+
+    socket.on("userStoppedTyping",()=>{
+
+      setTypingUser("");
+
+    });
+
+
+
+    socket.on("connect_error",()=>{
+
+      alert("Server connection failed");
+
+    });
+
+
+
+    return ()=>{
+
       socket.off("receiveMessage");
-      socket.off("connect_error");
+      socket.off("updateStatus");
+      socket.off("onlineUsers");
+      socket.off("userTyping");
+      socket.off("userStoppedTyping");
+
     };
-  }, []);
 
-  const sendMessage = () => {
-  console.log("sendMessage called");
 
-  if (!message.trim()) return;
+  },[username]);
 
-  const chatMessage = {
-    username,
-    text: message,
+
+
+
+  const sendMessage = ()=>{
+
+    if(!message.trim())
+      return;
+
+
+    socket.emit(
+      "sendMessage",
+      {
+        username,
+        text:message
+      }
+    );
+
+
+    setMessage("");
+
   };
 
-  console.log(chatMessage);
 
-  socket.emit("sendMessage", chatMessage);
 
-  setMessage("");
-};
-  const joinChat = () => {
-  if (!username.trim()) return;
 
-  socket.emit("join", username);
+  const joinChat = ()=>{
 
-  localStorage.setItem("username", username);
+    if(!username.trim())
+      return;
 
-  setJoined(true);
-};
+
+    socket.emit(
+      "join",
+      username
+    );
+
+
+    localStorage.setItem(
+      "username",
+      username
+    );
+
+
+    setJoined(true);
+
+  };
+
+
+
 
   return (
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      height: "100vh",
-      background: "#f4f4f4",
-    }}
-  >
+
+    <div
+      style={{
+        display:"flex",
+        justifyContent:"center",
+        alignItems:"center",
+        height:"100vh",
+        background:"#f4f4f4"
+      }}
+    >
+
+
     {!joined ? (
+
       <div
         style={{
-          width: "350px",
-          background: "#fff",
-          padding: "20px",
-          borderRadius: "10px",
-          boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+          width:"350px",
+          background:"#fff",
+          padding:"25px",
+          borderRadius:"12px",
+          boxShadow:"0 0 15px rgba(0,0,0,0.2)"
         }}
       >
-        <h2 style={{ textAlign: "center" }}>Join Chat</h2>
+
+        <h2
+          style={{
+            textAlign:"center",
+            color:"#222"
+          }}
+        >
+          Join Chat
+        </h2>
+
 
         <input
           type="text"
           placeholder="Enter Username"
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e)=>setUsername(e.target.value)}
           style={{
-            width: "100%",
-            padding: "10px",
-            marginBottom: "15px",
+            width:"92%",
+            padding:"12px",
+            border:"1px solid #ccc",
+            borderRadius:"6px",
+            marginBottom:"8px"
           }}
         />
+
 
         <button
           onClick={joinChat}
           style={{
-            width: "100%",
-            padding: "10px",
-            background: "#007bff",
-            color: "#fff",
-            border: "none",
-            borderRadius: "5px",
-            cursor: "pointer",
+            width:"100%",
+            padding:"12px",
+            background:"#007bff",
+            color:"white",
+            border:"none",
+            borderRadius:"8px",
+            fontWeight:"bold",
+            cursor:"pointer"
           }}
         >
           Join Chat
         </button>
+
+
       </div>
+
+
     ) : (
+
       <ChatBox
-  messages={messages}
-  message={message}
-  setMessage={setMessage}
-  sendMessage={sendMessage}
-  username={username}
-  typingUser={typingUser}
-  socket={socket}
-/>
+
+        messages={messages}
+        message={message}
+        setMessage={setMessage}
+        sendMessage={sendMessage}
+        username={username}
+        typingUser={typingUser}
+        socket={socket}
+        onlineUsers={onlineUsers}
+
+      />
+
     )}
-  </div>
-);
+
+
+    </div>
+
+  );
+
 }
+
 export default App;
