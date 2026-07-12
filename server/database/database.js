@@ -1,21 +1,18 @@
-const sqlite3 = require("sqlite3").verbose();
+const Database = require("better-sqlite3");
 
-const db = new sqlite3.Database("./chat.db", (err) => {
-  if (err) {
-    console.log("❌ Database connection failed:", err.message);
-  } else {
-    console.log("✅ SQLite Database Connected");
-  }
-});
+const db = new Database("./chat.db");
 
-// Create messages table if it doesn't exist
-db.run(`
+console.log("✅ SQLite Database Connected");
+
+
+db.prepare(`
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL,
   message TEXT NOT NULL,
   createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
 )
-`);
+`).run();
+
 
 module.exports = db;
