@@ -66,8 +66,7 @@ Object.values(users)
 
 socket.on("sendMessage", (message) => {
 
-  const messageId = Date.now();
-
+  const messageId = message.id;
   try {
     const stmt = db.prepare(
       "INSERT INTO messages (username, message) VALUES (?, ?)"
@@ -82,12 +81,12 @@ socket.on("sendMessage", (message) => {
   }
 
   const chatMessage = {
-    id: messageId,
-    type: "chat",
-    username: message.username,
-    text: message.text,
-    status: "sent"
-  };
+  id: messageId,
+  type: "chat",
+  username: message.username,
+  text: message.text,
+  status: "sent"
+};
 
   io.emit("receiveMessage", chatMessage);
 

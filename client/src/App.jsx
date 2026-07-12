@@ -169,20 +169,13 @@ function App() {
 
 
     const chatMessage = {
+  id: Date.now(),
   username,
-  text: message
+  text: message,
+  status: "sent"
 };
 
-
-
-    
-
-
-
-    socket.emit(
-      "sendMessage",
-      chatMessage
-    );
+socket.emit("sendMessage", chatMessage);
 
 
 

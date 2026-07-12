@@ -33,9 +33,12 @@ function MessageInput({
         onChange={handleTyping}
         placeholder="Type your message..."
         style={{
-          flex: 1,
-          padding: "10px",
-        }}
+  flex: 1,
+  padding: "12px",
+  fontSize: "17px",
+  border: "1px solid #ccc",
+  borderRadius: "8px",
+}}
       />
 
       <button

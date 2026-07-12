@@ -16,10 +16,11 @@ function MessageList({ messages }) {
           <p
             key={index}
             style={{
-            textAlign: "center",
-            color: "#2e7d32",
-            fontSize: "10px"
-            }}
+  textAlign: "center",
+  color: "#2e7d32",
+  fontSize: "14px",
+  fontWeight: "600"
+}}
           >
             {msg.text}
           </p>
